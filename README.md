@@ -1,4 +1,4 @@
-# Compiladores — compilador C++ e IDE web
+# Compiladores - compilador C++ e IDE web
 
 Projeto da disciplina de Compiladores. Este repositório reúne o compilador em C++ e a IDE em Next.js, React, TypeScript e Monaco Editor. O compilador realiza as análises léxica, sintática e semântica e gera código assembly para a arquitetura BIP. A IDE envia o programa ao executável C++ e apresenta os resultados.
 
@@ -7,7 +7,7 @@ Projeto da disciplina de Compiladores. Este repositório reúne o compilador em 
 - **Código-fonte do compilador:** `compiler-code/`, incluindo os analisadores, as tabelas geradas pelo GALS, as ações semânticas e o `main.cpp`.
 - **Código-fonte da IDE:** `src/`, com os scripts e arquivos de configuração na raiz.
 - **Instruções de compilação e execução:** este README.
-- **Gramática do GALS:** pendente de inclusão em `gramatica/gramatica.gals`. O arquivo será adicionado posteriormente. Os fontes gerados já estão incluídos, portanto ele não é necessário para compilar ou executar esta versão.
+- **Gramática do GALS:** em `gramatica/gramatica.gals`
 
 ## Estrutura
 
@@ -144,8 +144,3 @@ O frontend envia `{ "code": "Int a = 10; cout << a;", "filename": "main.comp" }`
 
 Os limites padrão são 256 KiB de código UTF-8, 1 MiB de saída, quatro processos simultâneos por processo Node e cinco segundos de execução. `ANALYZER_TIMEOUT_MS` aceita valores entre 100 e 60000 ms.
 
-## Adicionar a gramática do GALS
-
-Salve o arquivo final do GALS em **`gramatica/gramatica.gals`** e inclua-o na entrega. Depois, atualize a indicação de pendência na seção “Arquivos da entrega”. Não é necessário executar o GALS para compilar os fontes C++ já presentes. Caso gere novamente os analisadores, preserve as ações semânticas e o driver `main.cpp` usados nesta integração.
-
-Dependências, executáveis gerados, arquivos de build, configurações pessoais do Xcode e `.env.local` são ignorados pelo Git. O arquivo `.env.example` deve acompanhar o código-fonte.
