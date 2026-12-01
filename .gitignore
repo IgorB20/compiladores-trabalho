@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+public/monaco/
+*.tsbuildinfo
+.DS_Store
+compiler/bin/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate

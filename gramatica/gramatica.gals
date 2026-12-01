@@ -1,0 +1,300 @@
+#Options
+GenerateScanner = true
+GenerateParser = true
+Language = C++
+ScannerName = Lexico
+ParserName = Sintatico
+SemanticName = Semantico
+ScannerCaseSensitive = true
+ScannerTable = Full
+Input = String
+Parser = SLR
+#RegularDefinitions
+
+#Tokens
+ID : [a-zA-Z][a-zA-Z0-9_]*
+
+IF_KEYWORD = ID: "if"
+ELSE_KEYWORD = ID: "else"
+DO_KEYWORD = ID: "do"
+WHILE_KEYWORD = ID: "while"
+FOR_KEYWORD= ID: "for"
+INT_KEYWORD= ID: "Int"
+FLOAT_KEYWORD= ID: "Float"
+BOOLEAN_KEYWORD= ID: "Boolean"
+STRING_KEYWORD= ID: "String"
+RETURN_KEYWORD= ID: "return"
+CIN_KEYWORD = ID: "cin"
+COUT_KEYWORD = ID: "cout"
+VOID_KEYWORD = ID: "void"
+
+PLUS_OPERATOR: \+
+MINUS_OPERATOR: \-
+MULT_OPERATOR: \*
+DIVISOR_OPERATOR: \47
+EXPONENTIATION_OPERATOR : "**"
+MOD_OPERATOR: %
+
+GREATER_THAN: >
+LESS_THAN: <
+GREATER_OR_EQUALS: >=
+LESS_OR_EQUALS: <=
+DIFFERENTE_FROM: !=
+EQUALS: ==
+ASSIGNMENT: =
+
+AND: &&
+OR: \|\|
+NEGATION: !
+
+BIT_AND: &
+BIT_OR: \|
+BIT_NOT: ~ 
+BIT_XOR: \^
+BIT_LEFT_SHIFT: <<
+BIT_RIGHT_SHIFT: >>
+
+
+//como saber q o numero 10110 é um binario ou um inteiro de fato?
+LITERAL_BINARY : "0b"[01]+ //binarios possuem o prefixo "oB"
+
+LITERAL_INT : [0-9]+ //decimal
+
+//NAO LIMITA O TAMANHO
+LITERAL_HEXA: (0[xX])?[0-9a-fA-F]+
+
+LITERAL_FLOAT: [0-9]+\.[0-9]+
+
+LITERAL_STRING: \" [^\"]* \"
+LITERAL_CHAR: ' [^'] '
+
+
+//comentarios
+COMMENT : \47\47.*
+MULTIPLE_LINES_COMMENT: \47\* [^ "*" ]* \*\47
+
+//delimitadores
+LSB : \[
+RSB : \]
+LP : \(
+RP : \)
+RB : \}
+LB : \{
+SEMICOLON: ;
+COLON : :
+DOT : \.
+COMMA : , 
+
+// Ignorar
+:[\n\r\t\s]*
+
+
+VECTOR : [A-Z]>
+VECTOR_COMPONENT: [0-9]+(i | j) //duas dimensoes por enquanto
+
+"~"
+
+INCREMENT_OPERATOR : "++"
+DECREMENT_OPERATOR : "--"
+
+
+
+#NonTerminals
+<program>
+<l_cmd>
+<cmd>
+<type>
+<literals>
+<returnCmd>
+<id>
+<assigment>
+<vectorAssignmentValueToPosition>
+<declaration>
+<declarationList>
+<declarationItem>
+<optionalInitializer>
+<vectorAssignValue>
+<vectorItems>
+<vectorTail>
+<vectorRest>
+<emptyVectorValue>
+<postIncrement>
+<preIncrement>
+<branch>
+<if>
+<optionalElse>
+<elseBody>
+<loop>
+<while>
+<for>
+<forIncrement>
+<dowhile>
+<input>
+//<output>
+<output>
+<function>
+<typedParameterSection>
+<typedParameterDef>
+<typedParamId>
+<functionCall>
+<parametersSection>
+<parameters>
+<parameter>
+<exp>
+<exp1>
+<exp2>
+<exp3>
+<exp4>
+<exp5>
+<exp5_tail>
+<exp6>
+<exp6_tail>
+<exp7>
+<exp7_tail>
+<exp8>
+<exp8_tail>
+<exp9>
+<exp10>
+<idExpressionTail>
+<op_rel>
+<op_neg>
+<op_bitwise>
+<op_arit_baixa>
+<op_arit_alta>
+#Grammar
+<program> ::= <l_cmd> #10;
+<l_cmd> ::=  <l_cmd> <cmd> | <cmd>;
+<cmd> ::= <declaration> | <assigment>| <vectorAssignmentValueToPosition> | <branch> | <loop> | <input> | <output> | <function> | <functionCall> #37 SEMICOLON | <returnCmd>;
+
+<type> ::= INT_KEYWORD #1 | FLOAT_KEYWORD #1 | BOOLEAN_KEYWORD #1 | STRING_KEYWORD #1;
+<literals> ::= LITERAL_BINARY | LITERAL_INT #12 | LITERAL_HEXA #13 | LITERAL_FLOAT #14 | LITERAL_STRING #15 | LITERAL_CHAR #16;
+<returnCmd> ::= RETURN_KEYWORD #71 <exp> #72 SEMICOLON;
+
+<id> ::= ID #9;
+
+<assigment> ::= <id> #8 #24 ASSIGNMENT <exp> #25 SEMICOLON  | <id> #8 #24 ASSIGNMENT <vectorAssignValue> #33 SEMICOLON;
+<vectorAssignmentValueToPosition> ::= <id> LSB LITERAL_INT #46 RSB #8 #48 ASSIGNMENT <exp> #49 SEMICOLON;
+
+// (1,5 ponto) Declaração de variáveis e vetores c/ suporte a declaração de múltiplos nomes (múltiplos ids, 2 ou mais variáveis e/ou vetores)
+
+<declaration> ::= <type> <declarationList> SEMICOLON;
+
+<declarationList> ::= <declarationItem>
+                    | <declarationItem> COMMA <declarationList>;
+
+<declarationItem> ::= <id> <optionalInitializer>;
+
+<optionalInitializer> ::= ASSIGNMENT #73 <exp> #2 #11
+                        | ASSIGNMENT <vectorAssignValue> #32 #3
+                        | #2;
+
+<vectorAssignValue> ::= LSB #30 <vectorTail> RSB | <emptyVectorValue>;
+<vectorItems> ::= <vectorTail> | î;
+<vectorTail> ::= <exp> #31 <vectorRest>;
+
+<vectorRest> ::= COMMA <vectorTail> | î;
+
+<emptyVectorValue> ::= LSB RSB;
+
+
+<postIncrement> ::= <id> #8 INCREMENT_OPERATOR #67
+                  | <id> #8 DECREMENT_OPERATOR #68;
+
+<preIncrement> ::= INCREMENT_OPERATOR <id> #8 #67
+                 | DECREMENT_OPERATOR <id> #8 #68;
+
+
+// (0,5 pontos) Desvio condicional simples (sem else)
+// (1 pontos) Desvio condicional composto (com else)
+<branch> ::= <if>;
+
+<if> ::= IF_KEYWORD LP #54 <exp> RP #28 #55
+         LB #6 <l_cmd> RB #7
+         <optionalElse> #56;
+
+<optionalElse> ::= ELSE_KEYWORD #57 <elseBody> | î;
+
+<elseBody> ::= LB #6 <l_cmd> RB #7
+             | <if>;
+
+//(2 pontos) Três tipos de Laços de Repetição (pré-testado, pré-testado com variáveis de controle [inicialização e pós-operação], e pós-testado)
+<loop> ::= <while> | <for> | <dowhile>;
+<while> ::= WHILE_KEYWORD #58 LP #54 <exp> RP #28 #59 LB #6 <l_cmd> RB #7 #60;
+<for> ::= FOR_KEYWORD #6 LP
+          <declaration>
+          #63 #54 <exp> #28 #64 SEMICOLON
+          <forIncrement> #65 RP
+          LB <l_cmd> RB #66 #7;
+<forIncrement> ::= <postIncrement> | <preIncrement>;
+<dowhile> ::= DO_KEYWORD #61 LB #6 <l_cmd> RB #7 WHILE_KEYWORD LP #54 <exp> RP #28 #62 SEMICOLON;
+
+
+//(0,5 pontos) Entrada de dados (leia, cin,...) com variáveis e vetores;
+<input> ::= CIN_KEYWORD BIT_RIGHT_SHIFT <id> #8 #41 SEMICOLON | 
+            CIN_KEYWORD BIT_RIGHT_SHIFT <id> LSB LITERAL_INT #42 RSB #43 SEMICOLON;
+// usando a sintaxe do c++ por enquanto
+
+//(0,5 pontos) Saída de dados (escreva, cout, System.out.print) com variáveis, vetores e literais
+//<output> ::= COUT_KEYWORD BIT_LEFT_SHIFT <exp> #29 SEMICOLON;
+<output> ::= COUT_KEYWORD BIT_LEFT_SHIFT #44 <exp> #45 SEMICOLON;
+
+//(1,5 pontos) Atribuição com variáveis e/ou vetores recebendo expressões com variáveis, vetores, literais e chamadas de sub-rotinas;
+
+
+//(1,5 pontos) Definição de sub-rotinas (procedimentos e funções) com passagem de parâmetros (com suporte a variáveis, vetores e literais) e chamada de sub-rotinas como operação;
+<function> ::= VOID_KEYWORD #1 <id> #4 <typedParameterSection> LB #6 <l_cmd> RB #7 #69
+             | <type> <id> #4 <typedParameterSection> LB #6 <l_cmd> RB #7 #69;
+<typedParameterSection> ::= LP <typedParameterDef> RP | LP RP;
+<typedParameterDef> ::= <type> <typedParamId> | <type> <typedParamId> COMMA <typedParameterDef>;
+<typedParamId> ::= <id> #5;
+
+<functionCall> ::= <id> #8 #34 <parametersSection>;
+<parametersSection> ::= LP <parameters> RP | LP RP;
+<parameters> ::= <parameter> | <parameter> COMMA <parameters>;
+<parameter> ::= <exp> #70;
+
+
+
+//Expressões aritméticas, relacionais e lógicas sem restrição de tamanho e com possibilidade de uso de parênteses (pegar pronto no material e acrescentar suporte a variáveis, vetores, sub-rotinas e outros tipos de dados)
+<exp>  ::= <exp> OR <exp1> | <exp1>;
+<exp1> ::= <exp1> AND <exp2> | <exp2>;
+<exp2> ::= <exp2> BIT_OR <exp3> | <exp3>;
+<exp3> ::= <exp3> BIT_XOR <exp4> | <exp4>;
+<exp4> ::= <exp4> BIT_AND #52 <exp5> #23 | <exp5>;
+
+<exp5> ::= <exp6> <exp5_tail>;
+<exp5_tail> ::= <op_rel> <exp6> #23 <exp5_tail> | î;
+
+<exp6> ::= <exp7> <exp6_tail>;
+<exp6_tail> ::= <op_bitwise> <exp7> #23 <exp6_tail> | î;
+
+<exp7> ::= <exp8> <exp7_tail>;
+<exp7_tail> ::= <op_arit_baixa> <exp8> #23 <exp7_tail> | î;
+<exp8> ::= <exp9> <exp8_tail>;
+<exp8_tail> ::= <op_arit_alta> <exp9> #23 <exp8_tail> | î;
+<exp9> ::= <op_neg> <exp10> | <exp10>;
+<exp10> ::= <literals>
+          | <id> <idExpressionTail>
+          | LP #50 <exp> RP #51
+          | <functionCall> #35;
+
+<idExpressionTail> ::= #8 #17
+                     | LSB LITERAL_INT #46 RSB #8 #47;
+
+<op_rel> ::= GREATER_THAN #26
+           | LESS_THAN #26
+           | GREATER_OR_EQUALS #26
+           | LESS_OR_EQUALS #26
+           | EQUALS #26
+           | DIFFERENTE_FROM #26; 
+<op_neg> ::= MINUS_OPERATOR | "~" | NEGATION;
+<op_bitwise> ::= BIT_LEFT_SHIFT #27
+               | BIT_RIGHT_SHIFT #27;
+<op_arit_baixa> ::= PLUS_OPERATOR #18 | MINUS_OPERATOR #19;
+<op_arit_alta> ::= MULT_OPERATOR #20 | DIVISOR_OPERATOR #21 | MOD_OPERATOR #22;
+
+
+
+
+
+
